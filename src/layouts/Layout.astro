@@ -10,7 +10,9 @@ import '../styles/global.css';
 const titulo = 'CDA Girardota · Revisión técnico-mecánica en menos de 40 minutos';
 const descripcion =
   'Revisión técnico-mecánica para livianos, pesados y servicio público en la Autopista Norte, Girardota. Acreditados ONAC 22-CDA-070, reporte inmediato al RUNT. Agenda tu turno.';
-const og = new URL('/og.jpg', Astro.site).href;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const inicio = new URL(base, Astro.site).href;
+const og = new URL(base + 'og.jpg', Astro.site).href;
 ---
 
 <!doctype html>
@@ -20,15 +22,15 @@ const og = new URL('/og.jpg', Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
-    <link rel="canonical" href={Astro.site} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={inicio} />
+    <link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
     <meta name="theme-color" content="#111111" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
     <meta property="og:site_name" content="CDA Livianos y Pesados Girardota" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:url" content={Astro.site} />
+    <meta property="og:url" content={inicio} />
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
