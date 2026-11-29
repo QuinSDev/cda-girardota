@@ -22,3 +22,15 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# herramientas de IA / agentes (locales)
+.agents/
+.claude/
+.impeccable/
+graphify-out/
+.graphifyignore
+skills-lock.json
+
+# notas de planeación internas
+IDEA.md
+PRODUCT.md

@@ -1,0 +1,89 @@
+---
+import { Picture } from 'astro:assets';
+import aerea from '../assets/instalacion-externa_1.jpg';
+import { ONAC, WHATSAPP_VISIBLE, waLink } from '../data/site';
+
+const titulo = 'Tu revisión técnico-mecánica en menos de 40 minutos';
+---
+
+<section id="inicio" aria-labelledby="titulo-inicio" class="hero relative isolate overflow-hidden bg-asfalto text-blanco">
+  <div class="hero-foto" data-a>
+    <div class="hero-capa">
+      <Picture
+        src={aerea}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1440, 2000, 2452]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        alt="Vista aérea del CDA Girardota: el edificio de concreto junto a la Autopista Norte, con una volqueta entrando a la pista de pesados."
+        class="foto h-full w-full"
+      />
+    </div>
+  </div>
+
+  <div class="hero-panel relative mx-auto w-full max-w-pista px-gutter">
+    <div class="max-w-[36rem] bg-asfalto px-6 pt-6 pb-8 sm:px-9 sm:pt-9 sm:pb-10">
+      <h1 id="titulo-inicio" class="text-h1">
+        <span class="sr-only">{titulo}</span>
+        <span aria-hidden="true">{titulo.split(' ').map((p, i) => (<><span class="palabra inline-block" data-a>{p}</span>{i < titulo.split(' ').length - 1 && ' '}</>))}</span>
+      </h1>
+      <p class="hero-sub mt-4 sm:mt-5 max-w-[30rem] text-white/85" data-a>
+        Livianos, pesados y servicio público en una pista sin maniobras difíciles, sobre la Autopista Norte en Girardota.
+      </p>
+      <ul class="hero-datos placa mt-6 grid grid-cols-2 border-y border-white/25 text-white" data-a aria-label="Datos del CDA">
+        <li class="py-2 pr-4">ONAC {ONAC}</li>
+        <li class="border-l border-white/25 py-2 pl-4">Lunes a domingo</li>
+        <li class="col-span-2 border-t border-white/25 py-2">Reporte inmediato al RUNT</li>
+      </ul>
+      <div class="hero-cta mt-6 sm:mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" data-a>
+        <a href="#turno" class="btn-turno">Agenda tu turno</a>
+        <a href={waLink('Hola, quiero información sobre la revisión técnico-mecánica.')} class="inline-flex min-h-11 items-center underline decoration-demarcacion decoration-2 underline-offset-4 hover:text-demarcacion">
+          o escribe al WhatsApp {WHATSAPP_VISIBLE}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <span class="hero-linea absolute inset-x-0 bottom-0 h-2 origin-left bg-demarcacion" aria-hidden="true" data-a></span>
+</section>
+
+<style>
+  .hero { display: grid; min-height: 100svh; padding-top: 4.25rem; }
+  .hero-foto { position: relative; height: 38svh; min-height: 14rem; overflow: hidden; }
+  .hero-capa { position: absolute; inset: -6% 0; }
+  .hero-panel { margin-top: -4rem; padding-bottom: 3.5rem; }
+  .hero-panel > div { margin-inline: calc(-1 * var(--spacing-gutter)); }
+  @media (min-width: 40rem) { .hero-panel > div { margin-inline: 0; } }
+  @media (min-width: 64rem) {
+    .hero { align-items: end; padding-top: 7rem; }
+    .hero-foto { position: absolute; inset: 0; height: auto; z-index: -1; }
+    .hero-panel { margin-top: 0; padding-bottom: 4.5rem; }
+  }
+</style>
+
+<script>
+  import { animate, scroll } from 'motion';
+  import { animOn, EASE, T } from '../scripts/anim';
+
+  if (animOn()) {
+    const q = (s: string) => document.querySelector(`#inicio ${s}`)!;
+    const palabras = document.querySelectorAll('#inicio .palabra');
+    // 1) fondo ya está; 2) línea traza y descubre la foto; 3) título por palabras; 4) datos y botón.
+    animate(q('.hero-linea'), { opacity: [1, 1], transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: T.ent, ease: EASE });
+    animate(q('.hero-foto'), { opacity: [0, 1], clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] }, { duration: 0.85, delay: 0.08, ease: EASE });
+    palabras.forEach((p, i) =>
+      animate(p, { opacity: [0, 1], transform: ['translateY(0.45em)', 'translateY(0)'] }, { duration: 0.55, delay: 0.4 + i * 0.06, ease: EASE }),
+    );
+    animate([q('.hero-sub'), q('.hero-datos')], { opacity: [0, 1] }, { duration: 0.5, delay: 0.95, ease: EASE });
+    animate(q('.hero-cta'), { opacity: [0, 1], transform: ['translateX(-12px)', 'translateX(0)'] }, { duration: 0.5, delay: 1.1, ease: EASE });
+
+    // Profundidad: la foto avanza más lento que el texto (solo escritorio).
+    if (matchMedia('(min-width: 64rem)').matches) {
+      scroll(animate(q('.hero-capa'), { transform: ['translateY(0)', 'translateY(8%)'] }, { ease: 'linear' }), {
+        target: document.getElementById('inicio')!,
+        offset: ['start start', 'end start'],
+      });
+    }
+  }
+</script>

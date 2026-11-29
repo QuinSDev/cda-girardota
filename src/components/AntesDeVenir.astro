@@ -1,0 +1,112 @@
+---
+import { waLink } from '../data/site';
+
+const puntos = [
+  { t: 'Todas las luces encienden', d: 'Bajas, altas, direccionales, freno, reversa y placa.', ancho: true },
+  { t: 'Llantas con labrado parejo', d: 'Sin cortes ni bultos, también la de repuesto.' },
+  { t: 'Frenos firmes', d: 'Sin chirridos, y el freno de mano sostiene el vehículo.' },
+  { t: 'Sin fugas', d: 'Ni aceite, ni combustible, ni refrigerante debajo del motor.', ancho: true },
+  { t: 'Pito, limpiabrisas y espejos', d: 'Todos funcionan y los espejos están completos.' },
+  { t: 'Cinturones que abrochan', d: 'En todas las sillas, y se recogen solos.' },
+  { t: 'Vidrios sin fisuras', d: 'Nada que te tape la visión en el panorámico.' },
+  { t: 'Documentos a la mano', d: 'Licencia de tránsito y SOAT vigente.', ancho: 'full' },
+];
+---
+
+<section id="antes" aria-labelledby="titulo-antes" class="bg-blanco py-seccion">
+  <div class="mx-auto grid max-w-pista gap-12 px-gutter lg:grid-cols-12 lg:gap-x-12">
+    <div class="lg:col-span-8">
+      <h2 id="titulo-antes" class="text-h2 max-w-[26rem]">Revisa esto en casa y evita un rechazo</h2>
+      <p class="mt-4 max-w-[30rem] text-grafito">Ocho puntos que puedes mirar tú mismo antes de venir. Marca los que ya revisaste.</p>
+
+      <fieldset class="mt-10">
+        <legend class="sr-only">Checklist antes de la revisión</legend>
+        <ul class="lista grid gap-px bg-asfalto/15 sm:grid-cols-3">
+          {puntos.map((p, i) => (
+            <li class:list={['punto bg-blanco', p.ancho === true && 'sm:col-span-2', p.ancho === 'full' && 'sm:col-span-3']} data-a>
+              <label class="flex h-full min-h-24 cursor-pointer items-start gap-4 p-5">
+                <input type="checkbox" class="caja peer sr-only" />
+                <span class="cuadro mt-0.5 grid size-7 shrink-0 place-items-center border-2 border-asfalto" aria-hidden="true">
+                  <span class="chulo"></span>
+                </span>
+                <span>
+                  <span class="block font-semibold">{p.t}</span>
+                  <span class="mt-1 block text-dato text-grafito">{p.d}</span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+    </div>
+
+    <aside class="lg:col-span-4" aria-label="Tu avance y siguientes pasos">
+      <div class="lg:sticky lg:top-28">
+        <div class="avance border-[3px] border-asfalto p-5">
+          <p class="font-cond text-h3 font-semibold" aria-live="polite"><span id="avance-n">0</span> de {puntos.length} revisados</p>
+          <div class="mt-4 grid grid-cols-8 gap-1" aria-hidden="true">
+            {puntos.map(() => <span class="segmento h-3 border border-asfalto"><span class="relleno block h-full origin-left bg-asfalto"></span></span>)}
+          </div>
+          <p id="avance-msg" class="mt-4 text-grafito">Lo que no puedas marcar, revísalo antes de venir.</p>
+          <a href="#turno" class="btn-turno btn-turno--claro mt-5">Agenda tu turno</a>
+        </div>
+
+        <div class="mt-8 divide-y-2 divide-asfalto border-y-2 border-asfalto">
+          <div class="py-5">
+            <p class="font-semibold">¿Algo no pasa la lista?</p>
+            <p class="mt-1 text-grafito">Haz la revisión preventiva antes de tu revisión técnico-mecánica o antes de viajar.</p>
+            <a class="btn-sec mt-3" href={waLink('Hola, quiero agendar una revisión preventiva.')}>Pregunta por la preventiva en WhatsApp</a>
+          </div>
+          <div class="py-5">
+            <p class="font-semibold">¿Se te venció el SOAT?</p>
+            <p class="mt-1 text-grafito">Lo expedimos aquí mismo.</p>
+            <a class="btn-sec mt-3" href={waLink('Hola, quiero expedir mi SOAT.')}>Pide tu SOAT por WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .chulo {
+    width: 0.8rem; height: 0.45rem;
+    border-left: 3px solid var(--color-blanco); border-bottom: 3px solid var(--color-blanco);
+    transform: translateY(-2px) rotate(-45deg) scale(0);
+    transition: transform var(--dur-respuesta) var(--ease-frena);
+  }
+  .cuadro { transition: background-color var(--dur-respuesta) var(--ease-frena); }
+  label:hover .cuadro { background: color-mix(in srgb, var(--color-asfalto) 8%, transparent); }
+  .caja:checked + .cuadro { background: var(--color-asfalto); }
+  .caja:checked + .cuadro .chulo { transform: translateY(-2px) rotate(-45deg) scale(1); }
+  .caja:focus-visible + .cuadro { outline: 3px solid var(--color-rojo); outline-offset: 3px; }
+  .punto:has(.caja:checked) { background: var(--color-concreto); }
+  .relleno { transform: scaleX(0); transition: transform 250ms var(--ease-frena); }
+  .segmento[data-on] .relleno { transform: scaleX(1); }
+</style>
+
+<script>
+  import { animate, stagger } from 'motion';
+  import { alEntrar, EASE } from '../scripts/anim';
+
+  const sec = document.getElementById('antes')!;
+  const cajas = [...sec.querySelectorAll<HTMLInputElement>('.caja')];
+  const segs = [...sec.querySelectorAll<HTMLElement>('.segmento')];
+  const n = sec.querySelector('#avance-n')!;
+  const msg = sec.querySelector('#avance-msg')!;
+
+  const actualizar = () => {
+    const k = cajas.filter((c) => c.checked).length;
+    n.textContent = String(k);
+    segs.forEach((s, i) => s.toggleAttribute('data-on', i < k));
+    msg.textContent = k === cajas.length
+      ? 'Todo listo: tu vehículo va preparado para la pista.'
+      : 'Lo que no puedas marcar, revísalo antes de venir.';
+  };
+  cajas.forEach((c) => c.addEventListener('change', actualizar));
+
+  // Entrada: cada casilla se desenrolla de arriba hacia abajo, en orden.
+  alEntrar(sec.querySelector('.lista'), () => {
+    animate(sec.querySelectorAll('.punto'), { opacity: [1, 1], clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'] }, { duration: 0.55, delay: stagger(0.065), ease: EASE });
+  }, 0.15);
+</script>

@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+/* Tokens: colores, tipografías, espacios y tiempos. Definidos una sola vez. */
+@theme static {
+  --color-rojo: #b60505;
+  --color-rojo-hondo: #8f0404;
+  --color-asfalto: #111111;
+  --color-asfalto-2: #1c1c1b;
+  --color-concreto: #e9e8e4;
+  --color-blanco: #ffffff;
+  --color-grafito: #55554f;
+  --color-demarcacion: #f2b200;
+  --color-hueco: #000000; /* boca de la ranura del ticket: más hondo que el asfalto */
+
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-cond: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Escala contenida: sin títulos desmedidos en ninguna pantalla. */
+  --text-h1: clamp(2.25rem, 1.75rem + 1.6vw, 3.5rem);
+  --text-h1--line-height: 1.04;
+  --text-h2: clamp(1.75rem, 1.5rem + 0.9vw, 2.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-cuerpo: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --text-cuerpo--line-height: 1.55;
+  --text-dato: 0.9375rem;
+  --text-dato--line-height: 1.4;
+
+  --spacing-gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --spacing-seccion: clamp(4.5rem, 3rem + 5vw, 8.5rem);
+  --container-pista: 84rem;
+
+  --ease-frena: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-respuesta: 200ms;
+  --dur-entrada: 700ms;
+  --dur-stagger: 70ms;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    background: var(--color-concreto);
+    color: var(--color-asfalto);
+    font-family: var(--font-sans);
+    font-size: var(--text-cuerpo);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-cond);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p, dd, li { text-wrap: pretty; }
+  :focus-visible {
+    outline: 3px solid var(--color-demarcacion);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--color-asfalto);
+  }
+  [id] { scroll-margin-top: 5rem; }
+  #contenido:focus { outline: none; box-shadow: none; }
+  img { display: block; max-width: 100%; height: auto; }
+}
+
+@layer components {
+  /* Botón principal: siempre "Agenda tu turno". */
+  .btn-turno {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--color-rojo);
+    color: var(--color-blanco);
+    font-family: var(--font-cond);
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: 0.01em;
+    border: 2px solid var(--color-blanco);
+    outline-offset: 3px;
+    transition: background-color var(--dur-respuesta) var(--ease-frena),
+      transform var(--dur-respuesta) var(--ease-frena);
+  }
+  .btn-turno::after {
+    content: "";
+    width: 0.9rem;
+    height: 0.9rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%, 45% 50%);
+    transition: transform var(--dur-respuesta) var(--ease-frena);
+  }
+  .btn-turno:hover { background: var(--color-rojo-hondo); }
+  .btn-turno:hover::after { transform: translateX(4px); }
+  .btn-turno:active { transform: translateY(1px); }
+  .btn-turno--claro { border-color: var(--color-rojo); }
+
+  .btn-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border: 2px solid currentColor;
+    font-weight: 600;
+    transition: background-color var(--dur-respuesta) var(--ease-frena),
+      color var(--dur-respuesta) var(--ease-frena);
+  }
+  .btn-sec:hover { background: var(--color-asfalto); color: var(--color-blanco); border-color: var(--color-asfalto); }
+  .sobre-oscuro .btn-sec:hover { background: var(--color-blanco); color: var(--color-asfalto); border-color: var(--color-blanco); }
+
+  /* Placa de dato tipo señal: mono, borde nítido. */
+  .placa {
+    font-family: var(--font-mono);
+    font-size: var(--text-dato);
+    letter-spacing: 0.02em;
+  }
+
+  /* Tratamiento común de fotos: misma "sesión" en el CDA. */
+  .foto { filter: saturate(0.82) contrast(1.06); object-fit: cover; }
+
+  /* Espacio marcado para material real pendiente. */
+  .pendiente {
+    border: 2px dashed var(--color-grafito);
+    color: var(--color-grafito);
+    background: repeating-linear-gradient(-45deg, transparent 0 14px, rgb(0 0 0 / 0.035) 14px 28px);
+  }
+}
+
+/* Estados iniciales de animación: solo si JS lo pidió y sin movimiento reducido.
+   Si el script no carga, el failsafe del <head> quita la clase y todo se ve. */
+.anim [data-a] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

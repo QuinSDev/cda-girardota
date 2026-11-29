@@ -1,0 +1,136 @@
+---
+import logo from '../assets/logo-cda-girardota.svg?url';
+import { SECCIONES, WHATSAPP_VISIBLE, waLink } from '../data/site';
+---
+
+<header id="cabecera" class="fixed inset-x-0 top-0 z-50 text-blanco" data-compacto="false">
+  <!-- Franja de datos tipo señal; se esconde al bajar (transform) y deja la barra compacta. -->
+  <div class="cab-franja hidden border-b border-white/15 bg-asfalto md:block">
+    <div class="mx-auto flex max-w-pista items-center gap-6 px-gutter py-1.5 placa text-white/85">
+      <span>Autopista Norte, 800 m después del puente de Girardota, a la derecha</span>
+      <!-- Área táctil de 44 px con un pseudo-elemento, sin agrandar la franja. -->
+      <a class="relative ml-auto underline-offset-4 hover:underline before:absolute before:-inset-x-2 before:-inset-y-[11px] before:content-['']" href={waLink('Hola, quiero información sobre la revisión técnico-mecánica.')}>
+        WhatsApp {WHATSAPP_VISIBLE}
+      </a>
+    </div>
+  </div>
+
+  <div class="cab-barra border-b-2 border-demarcacion bg-asfalto">
+    <div class="mx-auto flex max-w-pista items-center gap-4 px-gutter py-2.5">
+      <a href="#inicio" class="mr-auto flex min-h-11 items-center bg-blanco px-2.5 py-1">
+        <img src={logo} alt="CDA Girardota, livianos y pesados. Ir al inicio" width="128" height="47" class="h-8 w-auto lg:h-9" />
+      </a>
+
+      <nav aria-label="Secciones" class="relative hidden lg:block">
+        <ul class="flex items-center gap-1">
+          {SECCIONES.map((s) => (
+            <li>
+              <a href={`#${s.id}`} data-nav={s.id} class="nav-link block px-3 py-3 font-medium text-white/85 transition-colors duration-200 hover:text-blanco aria-[current]:text-blanco">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span id="nav-marca" aria-hidden="true" class="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-demarcacion opacity-0"></span>
+      </nav>
+
+      <a href="#turno" class="btn-turno !min-h-11 !px-4 !text-base max-[29.99rem]:hidden">Agenda tu turno</a>
+
+      <button
+        id="menu-btn"
+        type="button"
+        class="min-h-11 min-w-11 border-2 border-white/60 px-3 font-semibold lg:hidden"
+        aria-expanded="false"
+        aria-controls="menu-movil"
+      >
+        <span class="menu-txt">Menú</span>
+      </button>
+    </div>
+
+    <nav id="menu-movil" aria-label="Secciones" class="menu-movil border-t border-white/15 bg-asfalto lg:hidden" hidden>
+      <ul class="px-gutter py-3">
+        {SECCIONES.map((s, i) => (
+          <li class="border-b border-white/10 last:border-0">
+            <a href={`#${s.id}`} data-nav={s.id} class="flex min-h-12 items-center gap-4 py-2 text-lg aria-[current]:text-demarcacion">
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="px-gutter pb-5"><a href="#turno" class="btn-turno w-full justify-between">Agenda tu turno</a></div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  #cabecera { transition: transform 400ms var(--ease-frena); }
+  @media (min-width: 48rem) {
+    #cabecera[data-compacto='true'] { transform: translateY(calc(-1 * var(--franja-h, 0px))); }
+  }
+  .nav-link[aria-current] { font-weight: 600; }
+  .menu-movil { clip-path: inset(0 0 0 0); transition: clip-path 300ms var(--ease-frena); }
+  .menu-movil.cerrando { clip-path: inset(0 0 100% 0); }
+  #nav-marca { transition: transform 300ms var(--ease-frena), opacity 200ms; }
+</style>
+
+<script>
+  const cab = document.getElementById('cabecera')!;
+  const franja = cab.querySelector<HTMLElement>('.cab-franja')!;
+  const setFranja = () => cab.style.setProperty('--franja-h', franja.offsetHeight + 'px');
+  setFranja();
+  addEventListener('resize', setFranja);
+
+  // Compacta al bajar.
+  const onScroll = () => cab.setAttribute('data-compacto', String(scrollY > 80));
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Marca la sección actual (texto en negrita + barra amarilla: no depende solo del color).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const marca = document.getElementById('nav-marca')!;
+  const navDesk = marca.parentElement!;
+  const marcar = (id: string | null) => {
+    links.forEach((a) => (a.dataset.nav === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    const activo = links.find((a) => a.dataset.nav === id && navDesk.contains(a));
+    if (!activo) { marca.style.opacity = '0'; return; }
+    const base = navDesk.getBoundingClientRect();
+    const r = activo.getBoundingClientRect();
+    marca.style.opacity = '1';
+    marca.style.transform = `translateX(${r.left - base.left + 12}px) scaleX(${(r.width - 24) / base.width})`;
+  };
+  const visibles = new Map<string, number>();
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => visibles.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+      const [id, r] = [...visibles].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
+      marcar(r > 0 ? id : null);
+    },
+    { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.01, 0.25, 0.5, 0.75, 1] },
+  );
+  document.querySelectorAll('main > section[id]').forEach((s) => io.observe(s));
+  addEventListener('resize', () => marcar(links.find((a) => a.hasAttribute('aria-current'))?.dataset.nav ?? null));
+
+  // Menú móvil: abre/cierra con recorte, interrumpible, Escape cierra y devuelve el foco.
+  const btn = document.getElementById('menu-btn')!;
+  const menu = document.getElementById('menu-movil')!;
+  const txt = btn.querySelector('.menu-txt')!;
+  let t: number | undefined;
+  const abrir = (si: boolean) => {
+    clearTimeout(t);
+    btn.setAttribute('aria-expanded', String(si));
+    txt.textContent = si ? 'Cerrar' : 'Menú';
+    if (si) {
+      menu.hidden = false;
+      menu.classList.add('cerrando');
+      requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.remove('cerrando')));
+    } else {
+      menu.classList.add('cerrando');
+      t = window.setTimeout(() => (menu.hidden = true), 300);
+    }
+  };
+  btn.addEventListener('click', () => abrir(btn.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) abrir(false); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { abrir(false); btn.focus(); }
+  });
+</script>

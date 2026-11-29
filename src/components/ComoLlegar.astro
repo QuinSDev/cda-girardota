@@ -1,0 +1,121 @@
+---
+import { Picture } from 'astro:assets';
+import aerea from '../assets/instalacion-externa.jpg';
+import { MAPS_URL } from '../data/site';
+
+const pasos = [
+  { corto: 'Puente de Girardota', t: 'Pasa el puente de Girardota', d: 'Vienes por la Autopista Norte en sentido sur-norte, de Medellín hacia Barbosa.' },
+  { corto: '800 m', t: 'Avanza 800 metros', d: 'Pásate al carril derecho desde el puente: la entrada llega rápido.' },
+  { corto: 'Entrada CDA', t: 'Entra a tu derecha', d: 'Busca los postes con avisos rojos CDA y el edificio de concreto. Ahí está la entrada.' },
+];
+---
+
+<section id="llegar" aria-labelledby="titulo-llegar" class="llegar relative isolate overflow-hidden bg-asfalto text-blanco sobre-oscuro">
+  <div class="llegar-foto">
+    <Picture
+      src={aerea}
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1360]}
+      sizes="100vw"
+      alt="Vista aérea del CDA junto a la Autopista Norte: la vía, el andén y el edificio de concreto con la entrada a la pista."
+      class="foto h-full w-full"
+    />
+  </div>
+
+  <div class="relative z-10 mx-auto flex max-w-pista px-gutter lg:min-h-[100svh] lg:items-center lg:justify-end lg:py-28">
+    <div class="panel -mt-12 w-full bg-asfalto px-6 py-8 sm:px-9 sm:py-10 lg:mt-0 lg:max-w-[34rem]">
+      <h2 id="titulo-llegar" class="text-h2">800 metros después del puente, a tu derecha</h2>
+
+      <div class="ruta relative mt-9">
+        <span class="ruta-base absolute top-[1.1rem] right-[16.66%] left-[16.66%] h-1 bg-white/25" aria-hidden="true"></span>
+        <span class="ruta-fill absolute top-[1.1rem] right-[16.66%] left-[16.66%] h-1 origin-left bg-demarcacion" aria-hidden="true"></span>
+        <ol class="relative grid grid-cols-3" aria-label="Pasos para llegar">
+        {pasos.map((p, i) => (
+          <li class="relative text-center">
+            <button type="button" class="paso group flex w-full min-h-11 flex-col items-center gap-2" data-paso={i} aria-current={i === 0 ? 'step' : undefined} aria-controls="ruta-detalle">
+              <span class="punto grid size-9 place-items-center border-2 border-blanco bg-asfalto placa font-medium transition-colors duration-200" data-a>{i + 1}</span>
+              <span class="text-dato text-white/85 group-hover:text-blanco">{p.corto}</span>
+            </button>
+          </li>
+        ))}
+        </ol>
+      </div>
+
+      <div id="ruta-detalle" class="detalle mt-7 border-t border-white/25 pt-5" aria-live="polite">
+        {pasos.map((p, i) => (
+          <div data-detalle={i} hidden={i !== 0}>
+            <p class="font-cond text-h3 font-semibold">
+              <span class="sr-only">Paso {i + 1} de {pasos.length}: </span>{p.t}
+              {i === 2 && <span class="flecha-der ml-2 inline-block align-middle" aria-hidden="true"></span>}
+            </p>
+            <p class="mt-2 text-white/85">{p.d}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button type="button" id="ruta-sig" class="btn-sec">Siguiente paso</button>
+        <a href={MAPS_URL} target="_blank" rel="noopener" class="btn-sec">Abrir ruta en Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="cortina pointer-events-none absolute inset-x-0 bottom-0 z-0 hidden h-28 origin-bottom bg-asfalto lg:block" aria-hidden="true"></div>
+</section>
+
+<style>
+  .llegar-foto { aspect-ratio: 3 / 2; overflow: hidden; }
+  .cortina { transform: scaleY(0); }
+  @media (min-width: 64rem) {
+    .llegar-foto { position: absolute; inset: 0; aspect-ratio: auto; z-index: -1; }
+  }
+  .paso[aria-current] .punto { background: var(--color-demarcacion); color: var(--color-asfalto); border-color: var(--color-demarcacion); }
+  .paso[aria-current] .text-dato { color: var(--color-blanco); font-weight: 600; }
+  .paso:hover .punto { border-color: var(--color-demarcacion); }
+  .ruta-fill { transform: scaleX(0); transition: transform 450ms var(--ease-frena); }
+  .flecha-der {
+    width: 1.6rem; height: 1.1rem; background: var(--color-demarcacion);
+    clip-path: polygon(0 35%, 60% 35%, 60% 0, 100% 50%, 60% 100%, 60% 65%, 0 65%);
+  }
+  .detalle > div:not([hidden]) { animation: entra 250ms var(--ease-frena); }
+  @keyframes entra { from { opacity: 0; transform: translateX(10px); } }
+</style>
+
+<script>
+  import { animate, scroll, stagger } from 'motion';
+  import { alEntrar, animOn, EASE } from '../scripts/anim';
+
+  const sec = document.getElementById('llegar')!;
+  const pasos = [...sec.querySelectorAll<HTMLButtonElement>('.paso')];
+  const detalles = [...sec.querySelectorAll<HTMLElement>('[data-detalle]')];
+  const fill = sec.querySelector<HTMLElement>('.ruta-fill')!;
+  const sig = sec.querySelector<HTMLButtonElement>('#ruta-sig')!;
+  let actual = 0;
+
+  const ir = (i: number) => {
+    actual = i;
+    pasos.forEach((p, k) => (k === i ? p.setAttribute('aria-current', 'step') : p.removeAttribute('aria-current')));
+    detalles.forEach((d, k) => (d.hidden = k !== i));
+    fill.style.transform = `scaleX(${i / (pasos.length - 1)})`;
+    sig.textContent = i === pasos.length - 1 ? 'Volver al inicio de la ruta' : 'Siguiente paso';
+  };
+  pasos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+  sig.addEventListener('click', () => ir((actual + 1) % pasos.length));
+
+  // Transición: la foto aérea crece de recuadro a fondo completo.
+  if (animOn() && matchMedia('(min-width: 64rem)').matches) {
+    scroll(
+      animate(sec.querySelector('.llegar-foto')!, { clipPath: ['inset(14% 30% 14% 30%)', 'inset(0% 0% 0% 0%)'] }, { ease: 'linear' }),
+      { target: sec, offset: ['start end', 'start 15%'] },
+    );
+  }
+
+  // Transición a la reserva: el asfalto sube sobre la foto.
+  const cortina = sec.querySelector('.cortina')!;
+  if (animOn()) scroll(animate(cortina, { transform: ['scaleY(0)', 'scaleY(1)'] }, { ease: 'linear' }), { target: cortina, offset: ['start end', 'end end'] });
+  else cortina.remove();
+
+  // Entrada: los puntos de la ruta aparecen en el orden en que los recorres.
+  alEntrar(sec.querySelector('.ruta'), () => {
+    animate(sec.querySelectorAll('.punto'), { opacity: [0, 1], transform: ['scale(0.6)', 'scale(1)'] }, { duration: 0.45, delay: stagger(0.18), ease: EASE });
+  }, 0.6);
+</script>

@@ -1,0 +1,316 @@
+---
+import logo from '../assets/logo-cda-girardota.svg?url';
+
+const tipos = [
+  { v: 'liviano', l: 'Liviano' },
+  { v: 'pesado', l: 'Pesado' },
+  { v: 'publico', l: 'Servicio público' },
+];
+const servicios = ['Revisión técnico-mecánica', 'Revisión preventiva', 'Verificación de taxímetro', 'Expedición de SOAT'];
+---
+
+<section id="turno" aria-labelledby="titulo-turno" class="turno bg-asfalto py-seccion text-blanco sobre-oscuro">
+  <div class="mx-auto grid max-w-pista gap-14 px-gutter lg:grid-cols-12 lg:gap-x-14">
+    <div class="lg:col-span-7">
+      <h2 id="titulo-turno" class="text-h2 max-w-[28rem]">Elige hora y confirma tu turno por WhatsApp</h2>
+      <p class="mt-4 max-w-[32rem] text-white/80">Tu turno queda apartado cuando el CDA confirma tu mensaje de WhatsApp.</p>
+
+      <div id="errores" class="errores mt-8 border-l-4 border-demarcacion bg-asfalto-2 p-5" tabindex="-1" hidden>
+        <p class="font-semibold"></p>
+        <ul class="mt-2 space-y-1"></ul>
+      </div>
+
+      <form id="form-turno" class="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2" novalidate>
+        <fieldset class="campo sm:col-span-2" data-campo="tipo" data-a>
+          <legend class="etiqueta">Tipo de vehículo</legend>
+          <div class="mt-2 grid grid-cols-3 border-2 border-white/70">
+            {tipos.map((t, i) => (
+              <label class="opcion relative flex min-h-12 cursor-pointer items-center justify-center px-2 text-center font-semibold leading-tight max-sm:text-[0.95rem]">
+                <input type="radio" name="tipo" value={t.v} class="sr-only" aria-describedby="err-tipo" checked={i === 0} />
+                <span>{t.l}</span>
+              </label>
+            ))}
+          </div>
+          <p id="err-tipo" class="error" hidden></p>
+        </fieldset>
+
+        <div class="campo sm:col-span-2" data-a>
+          <label for="servicio" class="etiqueta">Servicio</label>
+          <select id="servicio" name="servicio" class="control">
+            {servicios.map((s) => <option>{s}</option>)}
+          </select>
+        </div>
+
+        <div class="campo" data-campo="placa" data-a>
+          <label for="placa" class="etiqueta">Placa</label>
+          <input id="placa" name="placa" class="control font-mono uppercase tracking-widest" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC123" aria-describedby="ayuda-placa err-placa" required />
+          <p id="ayuda-placa" class="mt-1.5 text-dato text-white/70">3 letras y 3 números, sin guion.</p>
+          <p id="err-placa" class="error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="nombre" data-a>
+          <label for="nombre" class="etiqueta">Tu nombre</label>
+          <input id="nombre" name="nombre" class="control" autocomplete="name" aria-describedby="err-nombre" required />
+          <p id="err-nombre" class="error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="fecha" data-a>
+          <label for="fecha" class="etiqueta">Día</label>
+          <input id="fecha" name="fecha" type="date" class="control" aria-describedby="err-fecha" required />
+          <p id="err-fecha" class="error" hidden></p>
+        </div>
+
+        <div class="campo" data-campo="hora" data-a>
+          <label for="hora" class="etiqueta">Hora de llegada</label>
+          <input id="hora" name="hora" type="time" class="control" step="900" aria-describedby="err-hora" required />
+          <p id="err-hora" class="error" hidden></p>
+        </div>
+
+        <div class="sm:col-span-2" data-a>
+          <button type="submit" class="btn-turno">Generar mi pase de turno</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="ranura relative pt-3">
+        <span class="ranura-boca absolute inset-x-0 top-0 h-3 bg-hueco" aria-hidden="true"></span>
+        <div class="overflow-hidden">
+          <section class="ticket bg-blanco text-asfalto" aria-labelledby="ticket-titulo" tabindex="-1" data-estado="borrador">
+            <div class="flex items-center justify-between gap-4 border-b-2 border-asfalto px-6 py-4">
+              <img src={logo} alt="" width="110" height="40" class="h-9 w-auto" />
+              <p class="ticket-estado placa border-2 px-2 py-0.5" id="ticket-estado">Borrador</p>
+            </div>
+            <div class="px-6 pt-5 pb-6">
+              <h3 id="ticket-titulo" class="font-cond text-h3 font-semibold">Pase de turno</h3>
+              <p class="mt-4 text-dato text-grafito">Placa</p>
+              <p class="ticket-placa font-mono text-[clamp(2rem,1.6rem+1.4vw,2.75rem)] leading-none font-medium tracking-[0.12em]" data-t="placa">------</p>
+              <dl class="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t-2 border-dashed border-asfalto/40 pt-4 font-mono text-dato">
+                <div><dt class="font-sans text-grafito">Vehículo</dt><dd data-t="tipo">Liviano</dd></div>
+                <div><dt class="font-sans text-grafito">Servicio</dt><dd data-t="servicio">Revisión técnico-mecánica</dd></div>
+                <div><dt class="font-sans text-grafito">Día</dt><dd data-t="fecha">Sin elegir</dd></div>
+                <div><dt class="font-sans text-grafito">Hora</dt><dd data-t="hora">Sin elegir</dd></div>
+                <div class="col-span-2"><dt class="font-sans text-grafito">A nombre de</dt><dd data-t="nombre">Sin escribir</dd></div>
+              </dl>
+              <p class="mt-5 border-t-2 border-asfalto pt-4 text-dato text-grafito">Autopista Norte, 800 m después del puente de Girardota, sentido sur-norte, a la derecha.</p>
+            </div>
+          </section>
+        </div>
+
+        <div id="confirmar" class="mt-6" hidden>
+          <p class="text-white/85">Tu pase está listo. Envíalo para apartar el turno.</p>
+          <a id="wa-turno" href="#" target="_blank" rel="noopener" class="btn-turno mt-4">Confirmar mi turno por WhatsApp<span class="sr-only"> (se abre WhatsApp)</span></a>
+        </div>
+        <p id="estado-form" class="sr-only" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .etiqueta { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+  .control {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--color-blanco);
+    color: var(--color-asfalto);
+    border: 2px solid var(--color-blanco);
+    border-radius: 0;
+    font-size: 1.0625rem;
+    transition: border-color var(--dur-respuesta), box-shadow var(--dur-respuesta);
+  }
+  .control::placeholder { color: color-mix(in srgb, var(--color-grafito) 85%, var(--color-blanco)); letter-spacing: 0.1em; }
+  .control:hover { box-shadow: inset 0 0 0 2px var(--color-grafito); }
+  .control[aria-invalid='true'] { border-color: var(--color-demarcacion); box-shadow: inset 0 0 0 3px var(--color-demarcacion); }
+  .error {
+    margin-top: 0.5rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--color-demarcacion);
+    color: var(--color-demarcacion);
+    font-size: var(--text-dato);
+    font-weight: 500;
+  }
+  .opcion + .opcion { border-left: 2px solid color-mix(in srgb, var(--color-blanco) 70%, transparent); }
+  .opcion { transition: background-color var(--dur-respuesta), color var(--dur-respuesta); }
+  .opcion:hover { background: color-mix(in srgb, var(--color-blanco) 10%, transparent); }
+  .opcion:has(input:checked) { background: var(--color-blanco); color: var(--color-asfalto); }
+  .opcion:has(input:checked)::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--color-rojo);
+  }
+  .opcion:has(input:focus-visible) { outline: 3px solid var(--color-demarcacion); outline-offset: 2px; z-index: 1; }
+  [data-campo='tipo'][data-invalido] .grid { border-color: var(--color-demarcacion); }
+  .ticket-estado { border-color: var(--color-grafito); color: var(--color-grafito); }
+  .ticket[data-estado='listo'] .ticket-estado { border-color: var(--color-rojo); background: var(--color-rojo); color: var(--color-blanco); }
+  .ticket[data-estado='borrador'] .ticket-placa { color: var(--color-grafito); }
+  /* Fijo solo si cabe entero (ticket + botón); si no, el botón de WhatsApp quedaría inalcanzable bajo el borde. */
+  @media (min-width: 64rem) and (min-height: 50rem) { .ranura { position: sticky; top: 7rem; } }
+  :global(.anim) .ticket { transform: translateY(-100%); }
+  :global(.anim) .ranura-boca { transform: scaleX(0); }
+  .errores a { text-decoration: underline; text-underline-offset: 3px; }
+  .errores a:hover { color: var(--color-demarcacion); }
+</style>
+
+<script>
+  import { animate, stagger } from 'motion';
+  import { alEntrar, animOn, EASE } from '../scripts/anim';
+  import { WHATSAPP } from '../data/site';
+  import { normalizarPlaca, validar, fechaLarga, horaLegible, type Datos } from '../scripts/turno';
+
+  const sec = document.getElementById('turno')!;
+  const form = sec.querySelector<HTMLFormElement>('#form-turno')!;
+  const ticket = sec.querySelector<HTMLElement>('.ticket')!;
+  const estado = sec.querySelector<HTMLElement>('#ticket-estado')!;
+  const confirmar = sec.querySelector<HTMLElement>('#confirmar')!;
+  const wa = sec.querySelector<HTMLAnchorElement>('#wa-turno')!;
+  const vivo = sec.querySelector<HTMLElement>('#estado-form')!;
+  const resumen = sec.querySelector<HTMLElement>('#errores')!;
+  const placa = form.querySelector<HTMLInputElement>('#placa')!;
+  const fecha = form.querySelector<HTMLInputElement>('#fecha')!;
+  const t = (k: string) => ticket.querySelector<HTMLElement>(`[data-t="${k}"]`)!;
+
+  const hoyISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  fecha.min = hoyISO();
+
+  const leer = (): Datos => {
+    const f = new FormData(form);
+    return {
+      tipo: String(f.get('tipo') ?? ''),
+      servicio: String(f.get('servicio') ?? ''),
+      placa: normalizarPlaca(String(f.get('placa') ?? '')),
+      nombre: String(f.get('nombre') ?? '').trim(),
+      fecha: String(f.get('fecha') ?? ''),
+      hora: String(f.get('hora') ?? ''),
+    };
+  };
+  const nombreTipo = (v: string) => form.querySelector<HTMLInputElement>(`input[name="tipo"][value="${v}"]`)?.nextElementSibling?.textContent ?? '';
+
+  // El ticket se llena mientras escribes.
+  const pintar = () => {
+    const d = leer();
+    t('placa').textContent = d.placa || '------';
+    t('tipo').textContent = nombreTipo(d.tipo) || 'Sin elegir';
+    t('servicio').textContent = d.servicio;
+    t('fecha').textContent = d.fecha ? fechaLarga(d.fecha) : 'Sin elegir';
+    t('hora').textContent = d.hora ? horaLegible(d.hora) : 'Sin elegir';
+    t('nombre').textContent = d.nombre || 'Sin escribir';
+  };
+
+  const borrador = () => {
+    if (ticket.dataset.estado === 'borrador') return;
+    ticket.dataset.estado = 'borrador';
+    estado.textContent = 'Borrador';
+    confirmar.hidden = true;
+  };
+
+  const mostrarErrores = (errs: Record<string, string>, enfocar: boolean) => {
+    form.querySelectorAll<HTMLElement>('[data-campo]').forEach((c) => {
+      const k = c.dataset.campo!;
+      const p = c.querySelector<HTMLElement>('.error')!;
+      const ctrl = c.querySelector<HTMLElement>('.control');
+      const msg = errs[k];
+      p.hidden = !msg;
+      p.textContent = msg ?? '';
+      ctrl?.setAttribute('aria-invalid', String(!!msg));
+      c.toggleAttribute('data-invalido', !!msg);
+    });
+    const ks = Object.keys(errs);
+    resumen.hidden = ks.length === 0;
+    if (!ks.length) return;
+    resumen.querySelector('p')!.textContent = ks.length === 1 ? 'Falta corregir 1 dato para generar tu pase:' : `Faltan corregir ${ks.length} datos para generar tu pase:`;
+    const ul = resumen.querySelector('ul')!;
+    ul.replaceChildren(...ks.map((k) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = k === 'tipo' ? '#form-turno' : `#${k}`;
+      a.textContent = errs[k];
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        (k === 'tipo' ? form.querySelector<HTMLElement>('input[name="tipo"]') : form.querySelector<HTMLElement>(`#${k}`))?.focus();
+      });
+      li.append(a);
+      return li;
+    }));
+    if (enfocar) resumen.focus();
+  };
+
+  placa.addEventListener('input', () => {
+    const pos = placa.selectionStart;
+    placa.value = placa.value.toUpperCase();
+    placa.setSelectionRange(pos, pos);
+  });
+
+  // Al corregir un campo que tenía error, el error se quita en ese momento.
+  // (No al salir del campo: eso movía el botón bajo el dedo y se perdía el clic de envío.)
+  const alCambiar = (e: Event) => {
+    pintar();
+    borrador();
+    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-campo]');
+    if (!c?.hasAttribute('data-invalido')) return;
+    const errs = validar(leer(), new Date());
+    const p = c.querySelector<HTMLElement>('.error')!;
+    if (!errs[c.dataset.campo!]) {
+      p.hidden = true;
+      c.removeAttribute('data-invalido');
+      c.querySelector('.control')?.setAttribute('aria-invalid', 'false');
+    }
+  };
+  form.addEventListener('input', alCambiar);
+  form.addEventListener('change', alCambiar);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = leer();
+    const errs = validar(d, new Date());
+    mostrarErrores(errs, true);
+    if (Object.keys(errs).length) {
+      vivo.textContent = '';
+      return;
+    }
+    placa.value = d.placa;
+    pintar();
+    const msg = [
+      'Hola, quiero confirmar mi turno en el CDA Girardota.',
+      `Servicio: ${d.servicio}`,
+      `Vehículo: ${nombreTipo(d.tipo)}`,
+      `Placa: ${d.placa}`,
+      `Día: ${fechaLarga(d.fecha)}`,
+      `Hora: ${horaLegible(d.hora)}`,
+      `Nombre: ${d.nombre}`,
+    ].join('\n');
+    wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+    ticket.dataset.estado = 'listo';
+    estado.textContent = 'Listo para confirmar';
+    confirmar.hidden = false;
+    vivo.textContent = 'Tu pase de turno está listo. Usa el botón Confirmar mi turno por WhatsApp para apartarlo.';
+    if (animOn()) {
+      animate(ticket, { transform: ['translateY(-100%)', 'translateY(0)'] }, { duration: 0.7, ease: EASE });
+      animate(confirmar, { opacity: [0, 1] }, { duration: 0.3, delay: 0.5 });
+    }
+    wa.focus({ preventScroll: true });
+    const movil = matchMedia('(max-width: 63.99rem)').matches;
+    // Móvil: se ve el pase desde arriba. Escritorio: el botón enfocado entra en pantalla si quedó fuera.
+    (movil ? ticket : confirmar).scrollIntoView({ block: movil ? 'start' : 'nearest', behavior: animOn() ? 'smooth' : 'auto' });
+  });
+
+  // La pestaña elegida en "Tu vehículo" llega preseleccionada, si aún no tocaste el campo aquí.
+  let tocado = false;
+  form.querySelectorAll('input[name="tipo"]').forEach((r) => r.addEventListener('change', () => (tocado = true)));
+  document.addEventListener('cda:vehiculo', (e) => {
+    if (tocado) return;
+    const r = form.querySelector<HTMLInputElement>(`input[name="tipo"][value="${(e as CustomEvent).detail}"]`);
+    if (r) { r.checked = true; pintar(); }
+  });
+
+  pintar();
+
+  // Entrada: la boca de la ranura se traza y el ticket "se imprime"; los campos aparecen en orden.
+  alEntrar(sec, () => {
+    animate(sec.querySelector('.ranura-boca')!, { transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: 0.5, ease: EASE });
+    animate(ticket, { transform: ['translateY(-100%)', 'translateY(0)'] }, { duration: 0.9, delay: 0.3, ease: EASE });
+    animate(form.querySelectorAll('[data-a]'), { opacity: [0, 1] }, { duration: 0.5, delay: stagger(0.07), ease: EASE });
+  }, 0.2);
+</script>

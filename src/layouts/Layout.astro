@@ -1,23 +1,57 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-500.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow-semi-condensed/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/global.css';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+const titulo = 'CDA Girardota · Revisión técnico-mecánica en menos de 40 minutos';
+const descripcion =
+  'Revisión técnico-mecánica para livianos, pesados y servicio público en la Autopista Norte, Girardota. Acreditados ONAC 22-CDA-070, reporte inmediato al RUNT. Agenda tu turno.';
+const og = new URL('/og.jpg', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#111111" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="CDA Livianos y Pesados Girardota" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vista aérea del CDA Girardota sobre la Autopista Norte, con una volqueta entrando a la pista." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={og} />
+    <script is:inline>
+      // .js: hay JS (pestañas, etc.). .anim: estados iniciales ocultos si hay movimiento permitido.
+      // Failsafe: si el JS del sitio no llega, se quitan ambas y la página queda en su versión sin JS.
+      var h = document.documentElement;
+      h.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anim');
+      setTimeout(function () {
+        if (!window.__animOk) h.classList.remove('anim', 'js');
+      }, 2500);
+    </script>
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-demarcacion focus:px-4 focus:py-3 focus:font-semibold focus:text-asfalto"
+      >Saltar al contenido</a
+    >
+    <slot />
+  </body>
+</html>

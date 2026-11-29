@@ -1,0 +1,254 @@
+---
+import { Picture } from 'astro:assets';
+import pista from '../assets/instalacion_interna.jpeg';
+import frenos from '../assets/detalle-frenos.jpg';
+
+const estaciones = [
+  {
+    nombre: 'Recepción',
+    que: 'Registras tu placa y empieza la revisión visual: carrocería, vidrios, cinturones y llantas.',
+  },
+  {
+    nombre: 'Luces y alineación',
+    que: 'Medimos la intensidad y la dirección de tus luces y la alineación de las llantas.',
+  },
+  {
+    nombre: 'Frenos y suspensión',
+    que: 'Los rodillos y las placas miden cuánto frena cada rueda y cómo responde la suspensión.',
+    detalle: true,
+  },
+  {
+    nombre: 'Gases y taxímetro',
+    que: 'Medimos los gases del escape frente a la norma y, si es taxi, verificamos el taxímetro.',
+  },
+  {
+    nombre: 'Resultado y RUNT',
+    que: 'Si apruebas, reportamos al RUNT de inmediato. Si no, recibes el informe de resultados de tu revisión.',
+  },
+];
+---
+
+<section id="pista" aria-labelledby="titulo-pista" class="pista bg-asfalto text-blanco sobre-oscuro">
+  <div class="pista-escena">
+    <div class="pista-cabeza">
+      <h2 id="titulo-pista" class="text-h2 max-w-[24rem]">Cinco estaciones en menos de 40 minutos</h2>
+      <p class="mt-4 max-w-[27rem] text-white/80">Esto mide cada estación, en el orden en que pasas.</p>
+    </div>
+
+    <div class="pista-foto">
+      <Picture
+        src={pista}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1360]}
+        sizes="(min-width: 64rem) 60vw, 100vw"
+        alt="Pista de inspección del CDA vista desde arriba: fosas y estaciones demarcadas en amarillo, con una buseta al fondo."
+        class="foto h-full w-full"
+      />
+    </div>
+
+    <ol class="pista-track" aria-label="Estaciones de la revisión">
+      {estaciones.map((e, i) => (
+        <li class="estacion" data-i={i}>
+          <span class="estacion-num placa" aria-hidden="true">0{i + 1}</span>
+          <h3 class="text-h3"><span class="sr-only">Estación {i + 1}: </span>{e.nombre}</h3>
+          <p class="mt-2 text-white/85">{e.que}</p>
+          {e.detalle && (
+            <Picture src={frenos} formats={['avif', 'webp']} widths={[280, 430]} sizes="280px" alt="Detalle de los rodillos azules del frenómetro y las placas de suspensión, demarcados en amarillo." class="foto mt-4 aspect-[43/26] w-full max-w-[17.5rem] border-2 border-white/20" />
+          )}
+        </li>
+      ))}
+    </ol>
+
+    <div class="pista-linea" aria-hidden="true">
+      <span class="pista-relleno"></span>
+      <span class="pista-marca"></span>
+      {estaciones.map((_, i) => <span class="pista-tick placa" style={`left:${(i / (estaciones.length - 1)) * 100}%`}>0{i + 1}</span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Base (sin JS, celular o movimiento reducido): lista vertical sobre una línea amarilla. */
+  .pista { padding-block: var(--spacing-seccion); }
+  .pista-escena {
+    position: relative;
+    max-width: var(--container-pista);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+    display: grid;
+    gap: 2.5rem;
+  }
+  .pista-foto { aspect-ratio: 3 / 2; overflow: hidden; margin-inline: calc(-1 * var(--spacing-gutter)); }
+  .pista-track {
+    position: relative;
+    display: grid;
+    gap: 2.75rem;
+    padding-left: 2.75rem;
+    border-left: 3px solid color-mix(in srgb, var(--color-blanco) 20%, transparent);
+  }
+  .estacion { position: relative; }
+  .estacion-num {
+    position: absolute;
+    left: -2.75rem;
+    translate: calc(-50% - 1.5px) 0;
+    background: var(--color-demarcacion);
+    color: var(--color-asfalto);
+    padding: 0.15rem 0.35rem;
+    font-weight: 500;
+  }
+  .pista-linea { display: none; }
+  @media (min-width: 64rem) {
+    .pista-escena { grid-template-columns: 5fr 7fr; column-gap: 4rem; }
+    .pista-cabeza { grid-column: 1; }
+    .pista-foto { grid-column: 1; grid-row: 2; margin: 0; align-self: start; }
+    .pista-track { grid-column: 2; grid-row: 1 / span 2; }
+  }
+
+  /* Escena horizontal fijada (solo escritorio con movimiento): la sección se alarga y la escena queda sticky. */
+  :global(.pista-h).pista { padding-block: 0; }
+  :global(.pista-h) .pista-escena {
+    position: sticky;
+    top: 0;
+    display: block;
+    max-width: none;
+    height: 100svh;
+    min-height: 40rem;
+    padding: 0;
+    overflow: hidden;
+  }
+  :global(.pista-h) .pista-cabeza { position: absolute; z-index: 2; top: 7.5rem; left: var(--spacing-gutter); width: min(34%, 28rem); }
+  :global(.pista-h) .pista-foto { position: absolute; inset: 0 0 0 38%; aspect-ratio: auto; margin: 0; }
+  :global(.pista-h) .pista-foto :global(img) { transform-origin: 30% 60%; }
+  :global(.pista-h) .pista-track {
+    position: absolute;
+    z-index: 3;
+    left: var(--spacing-gutter);
+    bottom: 7rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    width: max-content;
+    will-change: transform;
+  }
+  :global(.pista-h) .estacion {
+    flex: 0 0 24rem;
+    background: var(--color-asfalto-2);
+    border-top: 4px solid color-mix(in srgb, var(--color-blanco) 25%, transparent);
+    padding: 1.5rem 1.6rem 1.4rem;
+    transition: border-color var(--dur-respuesta) var(--ease-frena);
+  }
+  :global(.pista-h) .estacion:first-child { margin-left: 38vw; }
+  :global(.pista-h) .estacion[data-activa] { border-top-color: var(--color-demarcacion); }
+  :global(.pista-h) .estacion-num { position: static; translate: none; display: inline-block; margin-bottom: 0.75rem; }
+  :global(.pista-h) .pista-linea {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    left: var(--spacing-gutter);
+    right: var(--spacing-gutter);
+    bottom: 3.25rem;
+    height: 3px;
+    background: color-mix(in srgb, var(--color-blanco) 22%, transparent);
+  }
+  .pista-relleno { position: absolute; inset: 0; background: var(--color-demarcacion); transform-origin: left; transform: scaleX(0); }
+  .pista-marca {
+    position: absolute; left: 0; top: 50%; width: 1.4rem; height: 1.4rem; margin: -0.7rem 0 0 -0.7rem;
+    background: var(--color-demarcacion);
+    clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%, 45% 50%);
+  }
+  .pista-tick {
+    position: absolute; top: 0.9rem; translate: -50% 0; color: color-mix(in srgb, var(--color-blanco) 70%, transparent);
+    transition: color var(--dur-respuesta);
+  }
+  .pista-tick[data-activa] { color: var(--color-demarcacion); font-weight: 500; }
+</style>
+
+<script>
+  import { animate, scroll } from 'motion';
+  import { reduce } from '../scripts/anim';
+
+  const sec = document.getElementById('pista')!;
+  const escena = sec.querySelector<HTMLElement>('.pista-escena')!;
+  const cabeza = sec.querySelector<HTMLElement>('.pista-cabeza')!;
+  const foto = sec.querySelector<HTMLElement>('.pista-foto')!;
+  const track = sec.querySelector<HTMLElement>('.pista-track')!;
+  const estaciones = [...sec.querySelectorAll<HTMLElement>('.estacion')];
+  const ticks = [...sec.querySelectorAll<HTMLElement>('.pista-tick')];
+  const linea = sec.querySelector<HTMLElement>('.pista-linea')!;
+  const relleno = sec.querySelector<HTMLElement>('.pista-relleno')!;
+  const marca = sec.querySelector<HTMLElement>('.pista-marca')!;
+  const lin = { ease: 'linear' } as const;
+  const grande = matchMedia('(min-width: 64rem) and (min-height: 40rem)');
+
+  const activar = (i: number) => {
+    estaciones.forEach((e, k) => e.toggleAttribute('data-activa', k === i));
+    ticks.forEach((t, k) => t.toggleAttribute('data-activa', k <= i));
+  };
+
+  let limpiar: (() => void)[] = [];
+  const desmontar = () => {
+    limpiar.forEach((f) => f());
+    limpiar = [];
+  };
+
+  // Escritorio: momento principal. El vehículo recorre la pista; al final la foto se cierra en franja.
+  const escritorio = () => {
+    sec.classList.add('pista-h');
+    const img = foto.querySelector('img')!;
+    const recorrido = track.scrollWidth - innerWidth + innerWidth * 0.12;
+    // La escena sticky queda fija mientras se recorre esta distancia extra.
+    sec.style.height = `${escena.offsetHeight + recorrido + innerHeight * 0.9}px`;
+    const tl = animate([
+      [track, { x: [0, -recorrido] }, { duration: 0.8, at: 0, ...lin }],
+      [relleno, { scaleX: [0, 1] }, { duration: 0.8, at: 0, ...lin }],
+      [marca, { x: [0, linea.offsetWidth] }, { duration: 0.8, at: 0, ...lin }],
+      [img, { scale: [1.14, 1], x: ['4%', '0%'] }, { duration: 0.8, at: 0, ...lin }],
+      // Transición: máscara que cierra la foto en una franja y descubre la siguiente sección.
+      [foto, { clipPath: ['inset(0% 0% 0% 0%)', 'inset(49% 0% 49% 0%)'] }, { duration: 0.2, at: 0.8, ease: 'easeIn' }],
+      [[track, linea, cabeza], { opacity: [1, 0] }, { duration: 0.12, at: 0.86, ...lin }],
+    ]);
+    const offset = ['start start', 'end end'] as const;
+    limpiar.push(
+      scroll(tl, { target: sec, offset: [...offset] }),
+      scroll((p: number) => activar(Math.min(4, Math.floor((p / 0.8) * 5))), { target: sec, offset: [...offset] }),
+      () => {
+        tl.stop();
+        sec.classList.remove('pista-h');
+        sec.style.height = '';
+        [track, relleno, marca, img, foto, linea, cabeza].forEach((el) => el.removeAttribute('style'));
+        estaciones.forEach((e) => e.removeAttribute('data-activa'));
+        ticks.forEach((t) => t.removeAttribute('data-activa'));
+      },
+    );
+  };
+
+  // Celular: la línea amarilla se llena al bajar por las estaciones.
+  const movil = () => {
+    const v = document.createElement('span');
+    v.setAttribute('aria-hidden', 'true');
+    Object.assign(v.style, { position: 'absolute', left: '-3px', top: '0', bottom: '0', width: '3px', background: 'var(--color-demarcacion)', transformOrigin: 'top' });
+    track.prepend(v);
+    limpiar.push(scroll(animate(v, { scaleY: [0, 1] }, lin), { target: track, offset: ['start 0.7', 'end 0.6'] }), () => v.remove());
+  };
+  const montar = () => {
+    desmontar();
+    if (reduce()) return;
+    if (grande.matches) escritorio();
+    else movil();
+  };
+
+  if (!reduce()) {
+    montar();
+    // Recalcula el recorrido al cambiar el tamaño; en celular solo si cambia el ancho (la barra del navegador mueve el alto).
+    let ancho = innerWidth;
+    let t = 0;
+    addEventListener('resize', () => {
+      if (!grande.matches && innerWidth === ancho && !sec.classList.contains('pista-h')) return;
+      ancho = innerWidth;
+      clearTimeout(t);
+      t = window.setTimeout(montar, 150);
+    });
+  }
+</script>
