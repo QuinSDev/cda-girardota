@@ -9,7 +9,7 @@
   --color-concreto: #e9e8e4;
   --color-blanco: #ffffff;
   --color-grafito: #55554f;
-  --color-demarcacion: #f2b200;
+  --color-demarcacion: #36454f; /* gris carbón */
   --color-hueco: #000000; /* boca de la ranura del ticket: más hondo que el asfalto */
 
   --font-sans: "Barlow", system-ui, sans-serif;

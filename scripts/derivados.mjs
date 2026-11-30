@@ -9,7 +9,7 @@ await sharp('src/assets/instalacion_interna_1.jpeg')
 const logo = await sharp('src/assets/logo-cda-girardota.svg').resize(420).png().toBuffer();
 const placa = await sharp({ create: { width: 480, height: 200, channels: 4, background: '#FFFFFF' } })
   .composite([{ input: logo, gravity: 'center' }]).png().toBuffer();
-const linea = await sharp({ create: { width: 1200, height: 10, channels: 4, background: '#F2B200' } }).png().toBuffer();
+const linea = await sharp({ create: { width: 1200, height: 10, channels: 4, background: '#36454F' } }).png().toBuffer();
 await sharp('src/assets/instalacion-externa_1.jpg')
   .resize(1200, 630, { fit: 'cover', position: 'centre' })
   .modulate({ saturation: 0.85 })
